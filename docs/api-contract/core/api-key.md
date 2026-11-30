@@ -34,7 +34,7 @@ API key memberi akses programatik (script, integrasi, server lain) atas nama seo
 ## Format Key
 
 ```
-tbx_live_k3j9x2ma_9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+tbx_<api-key-anda>
 │   │    │        └─ secret: 64 karakter hex (32 byte acak)
 │   │    └─ key_id: 8 karakter huruf kecil / angka
 │   └─ environment: live | test
@@ -42,7 +42,7 @@ tbx_live_k3j9x2ma_9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a
 ```
 
 - `environment` hanya label (mis. pisahkan key produksi dan uji coba); tidak ada perbedaan perilaku. Bagian `<env>` di key harus sama dengan environment key-nya.
-- Key lengkap hanya dikirim **sekali**, di response Create. Setelah itu yang terlihat hanya `key_prefix` (`tbx_live_k3j9x2ma_9f86d081...`).
+- Key lengkap hanya dikirim **sekali**, di response Create. Setelah itu yang terlihat hanya `key_prefix` (`tbx_<prefix>...`).
 
 ---
 
@@ -51,7 +51,7 @@ tbx_live_k3j9x2ma_9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a
 ```json
 {
   "id": "7c9e6679-...",
-  "key_prefix": "tbx_live_k3j9x2ma_9f86d081...",
+  "key_prefix": "tbx_<prefix>...",
   "name": "Sinkronisasi kalender",
   "description": "Job malam yang membaca daftar user",
   "environment": "live",
@@ -131,8 +131,8 @@ POST /core/v1/api-keys
 {
   "data": {
     "id": "7c9e6679-...",
-    "key": "tbx_live_k3j9x2ma_9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
-    "key_prefix": "tbx_live_k3j9x2ma_9f86d081...",
+    "key": "tbx_<api-key-anda>",
+    "key_prefix": "tbx_<prefix>...",
     "name": "Sinkronisasi kalender",
     "message": "API key created successfully. Save this key securely - it will not be shown again."
   },
@@ -188,7 +188,7 @@ Urutan: terbaru dulu.
   "data": [
     {
       "id": "7c9e6679-...",
-      "key_prefix": "tbx_live_k3j9x2ma_9f86d081...",
+      "key_prefix": "tbx_<prefix>...",
       "name": "Sinkronisasi kalender",
       "environment": "live",
       "scoped_permissions": ["users:read"],
@@ -332,7 +332,7 @@ Kirim key lengkap di header `X-API-Key` (kalau `Authorization` juga dikirim, API
 
 ```bash
 curl https://<api-host>/core/v1/users \
-  -H "X-API-Key: tbx_live_k3j9x2ma_9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+  -H "X-API-Key: tbx_<api-key-anda>"
 ```
 
 **Apa yang boleh dilakukan key:**

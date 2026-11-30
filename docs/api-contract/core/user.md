@@ -201,7 +201,7 @@ POST /core/v1/users
 {
   "email": "budi@timebox.id",
   "username": "budi",
-  "password": "Jadwal-Tetap-9",
+  "password": "PasswordContoh123!",
   "full_name": "Budi Santoso",
   "phone": "+6281298765432",
   "timezone": "Asia/Makassar",
@@ -427,8 +427,8 @@ PUT /core/v1/users/me/password
 **Request:**
 ```json
 {
-  "current_password": "Kalender-Rapi-7",
-  "new_password": "Kalender-Baru-8"
+  "current_password": "PasswordLama123!",
+  "new_password": "PasswordBaru123!"
 }
 ```
 
