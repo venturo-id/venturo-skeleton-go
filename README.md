@@ -155,7 +155,7 @@ Test integrasi (alur kode email, reset password, klaim akun, Google sign-in, loc
 ```bash
 createdb timebox_test
 make migrate-up DB_NAME=timebox_test
-TEST_DATABASE_URL='postgres://postgres:postgres@localhost:5432/timebox_test?sslmode=disable' \
+TEST_DATABASE_URL='postgres://postgres:<password>@localhost:5432/timebox_test?sslmode=disable' \
 TEST_MONGO_URI='mongodb://localhost:27017' make test-integration
 ```
 

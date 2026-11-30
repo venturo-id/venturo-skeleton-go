@@ -243,7 +243,7 @@ POST /core/v1/account/email
 ```json
 {
   "new_email": "rina.wijaya@timebox.id",
-  "current_password": "Kalender-Rapi-7"
+  "current_password": "PasswordLama123!"
 }
 ```
 
@@ -432,7 +432,7 @@ POST /core/v1/account/google/link
 
 ```json
 {
-  "current_password": "Kalender-Rapi-7",
+  "current_password": "PasswordLama123!",
   "code": "4/0AeanS0bX...",
   "code_verifier": "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk",
   "redirect_uri": "http://127.0.0.1:53682/oauth/google",
@@ -555,7 +555,7 @@ GET /core/v1/account/export
     "api_keys": [
       {
         "id": "7c9e6679-...",
-        "key_prefix": "tbx_live_k3j9x2ma_9f86d081...",
+        "key_prefix": "tbx_<prefix>...",
         "name": "Sinkronisasi kalender",
         "environment": "live",
         "scoped_permissions": ["users:read"],
@@ -625,7 +625,7 @@ POST /core/v1/account/delete
 **Request:**
 ```json
 {
-  "current_password": "Kalender-Rapi-7"
+  "current_password": "PasswordLama123!"
 }
 ```
 

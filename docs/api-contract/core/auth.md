@@ -312,7 +312,7 @@ POST /core/v1/auth/signin
 ```json
 {
   "login": "rina@timebox.id",
-  "password": "Kalender-Rapi-7"
+  "password": "PasswordLama123!"
 }
 ```
 
@@ -326,7 +326,7 @@ POST /core/v1/auth/signin
 {
   "data": {
     "access_token": "eyJhbGci...",
-    "refresh_token": "9f86d081884c7d65...",
+    "refresh_token": "<refresh_token>",
     "token_type": "Bearer",
     "expires_in": 900,
     "user": {
@@ -390,7 +390,7 @@ POST /core/v1/auth/signup
 {
   "email": "rina@timebox.id",
   "username": "rina",
-  "password": "Kalender-Rapi-7",
+  "password": "PasswordLama123!",
   "full_name": "Rina Wijaya",
   "phone": "+6281234567890",
   "timezone": "Asia/Jakarta"
@@ -560,7 +560,7 @@ const res = await fetch(`${API}/core/v1/auth/google`, {
 {
   "data": {
     "access_token": "eyJhbGci...",
-    "refresh_token": "9f86d081884c7d65...",
+    "refresh_token": "<refresh_token>",
     "token_type": "Bearer",
     "expires_in": 900,
     "is_new_user": true,
@@ -641,7 +641,7 @@ POST /core/v1/auth/refresh
 **Request — desktop:**
 ```json
 {
-  "refresh_token": "9f86d081884c7d65..."
+  "refresh_token": "<refresh_token>"
 }
 ```
 
@@ -656,7 +656,7 @@ POST /core/v1/auth/refresh
 {
   "data": {
     "access_token": "eyJhbGci...",
-    "refresh_token": "1b4f0e9851971998...",
+    "refresh_token": "<refresh_token>",
     "token_type": "Bearer",
     "expires_in": 900
   },
@@ -706,7 +706,7 @@ POST /core/v1/auth/logout
 **Request** (opsional):
 ```json
 {
-  "refresh_token": "9f86d081884c7d65..."
+  "refresh_token": "<refresh_token>"
 }
 ```
 
@@ -987,7 +987,7 @@ POST /core/v1/auth/reset-password/verify
 ```json
 {
   "data": {
-    "reset_token": "9b2e4d7a0c1f...4a6c",
+    "reset_token": "<reset_token>",
     "expires_in": 600
   },
   "message": "Code verified. Choose a new password."
@@ -1024,8 +1024,8 @@ POST /core/v1/auth/reset-password
 **Request:**
 ```json
 {
-  "reset_token": "9b2e4d7a0c1f...4a6c",
-  "new_password": "Kalender-Baru-8"
+  "reset_token": "<reset_token>",
+  "new_password": "PasswordBaru123!"
 }
 ```
 
