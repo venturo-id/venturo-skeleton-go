@@ -111,7 +111,7 @@ type RedisConfig struct {
 
 // Environments ENV may name. Only production changes behaviour (JSON
 // logs, gin release mode, `make db-reset` refused); anything else logs at
-// debug level, with the emailed codes when SMTP is off.
+// debug level.
 var environments = []string{"development", "staging", "production"}
 
 // sslModes are the DB_SSLMODE values both the API (pgx) and the migrate

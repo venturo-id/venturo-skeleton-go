@@ -84,59 +84,68 @@ func renderTemplate(templateName string, data templateData) (string, error) {
 	return buf.String(), nil
 }
 
-// NoOpEmailService sends nothing. For development without SMTP: it logs each
-// email at debug level, including the code so the flow can still be
-// completed by hand. Production loggers drop debug entries.
+// NoOpEmailService sends nothing. It logs, at debug level, only the kind of
+// each email it drops: never the address, the name, or the code, since the
+// logs of a staging or production deployment are read by more people than
+// the accounts' owners. To finish a code flow without real SMTP, run a local
+// server such as Mailpit (see .env.example).
 type NoOpEmailService struct{}
 
 var _ EmailService = (*NoOpEmailService)(nil)
 
+// skip records that an email of this kind was not sent. The kinds are the
+// ones mailer.Async logs when sending fails.
+func (s *NoOpEmailService) skip(kind string) error {
+	logger.Debug("[NoOpEmail] Email not sent: SMTP is not configured", logger.String("kind", kind))
+	return nil
+}
+
+// SendVerificationCode drops the verification email and logs only its kind.
 func (s *NoOpEmailService) SendVerificationCode(to, name, code string, validFor time.Duration) error {
-	logger.Debug("[NoOpEmail] Verification code", logger.String("to", to), logger.String("code", code))
-	return nil
+	return s.skip("verification")
 }
 
+// SendPasswordResetCode drops the password reset email and logs only its kind.
 func (s *NoOpEmailService) SendPasswordResetCode(to, name, code string, validFor time.Duration) error {
-	logger.Debug("[NoOpEmail] Password reset code", logger.String("to", to), logger.String("code", code))
-	return nil
+	return s.skip("password_reset")
 }
 
+// SendEmailChangeCode drops the email change email and logs only its kind.
 func (s *NoOpEmailService) SendEmailChangeCode(to, name, code string, validFor time.Duration) error {
-	logger.Debug("[NoOpEmail] Email change code", logger.String("to", to), logger.String("code", code))
-	return nil
+	return s.skip("email_change")
 }
 
+// SendWelcomeEmail drops the welcome email and logs only its kind.
 func (s *NoOpEmailService) SendWelcomeEmail(to, name string) error {
-	logger.Debug("[NoOpEmail] Welcome email", logger.String("to", to))
-	return nil
+	return s.skip("welcome")
 }
 
+// SendAccountLockedEmail drops the account locked email and logs only its kind.
 func (s *NoOpEmailService) SendAccountLockedEmail(to, name string, lockedFor time.Duration) error {
-	logger.Debug("[NoOpEmail] Account locked email", logger.String("to", to))
-	return nil
+	return s.skip("account_locked")
 }
 
+// SendPasswordChangedEmail drops the password changed email and logs only its kind.
 func (s *NoOpEmailService) SendPasswordChangedEmail(to, name string) error {
-	logger.Debug("[NoOpEmail] Password changed email", logger.String("to", to))
-	return nil
+	return s.skip("password_changed")
 }
 
+// SendEmailChangedEmail drops the email changed email and logs only its kind.
 func (s *NoOpEmailService) SendEmailChangedEmail(to, name, newEmail string) error {
-	logger.Debug("[NoOpEmail] Email changed email", logger.String("to", to))
-	return nil
+	return s.skip("email_changed")
 }
 
+// SendAccountClosedEmail drops the account closed email and logs only its kind.
 func (s *NoOpEmailService) SendAccountClosedEmail(to, name string) error {
-	logger.Debug("[NoOpEmail] Account closed email", logger.String("to", to))
-	return nil
+	return s.skip("account_closed")
 }
 
+// SendGoogleLinkedEmail drops the Google linked email and logs only its kind.
 func (s *NoOpEmailService) SendGoogleLinkedEmail(to, name, googleEmail string) error {
-	logger.Debug("[NoOpEmail] Google linked email", logger.String("to", to))
-	return nil
+	return s.skip("google_linked")
 }
 
+// SendGoogleUnlinkedEmail drops the Google unlinked email and logs only its kind.
 func (s *NoOpEmailService) SendGoogleUnlinkedEmail(to, name, googleEmail string) error {
-	logger.Debug("[NoOpEmail] Google unlinked email", logger.String("to", to))
-	return nil
+	return s.skip("google_unlinked")
 }

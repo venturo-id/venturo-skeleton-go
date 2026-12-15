@@ -104,7 +104,7 @@ Dihapus sejak 2026-10-24 (tidak dibaca lagi, boleh dibuang dari ConfigMap / Secr
 
 ### Email (SMTP) — perlu di production
 
-Signup, verifikasi email, lupa/reset password, ganti email, lock akun, ganti password, link / unlink akun Google, dan hapus akun mengirim email. Tanpa SMTP API tetap start (kecuali `EMAIL_VERIFICATION_REQUIRED=true`), tapi email hanya di-log di level debug — yang di production (`ENV=production`, level info) tidak tercatat — jadi user tidak pernah menerima kode verifikasi maupun reset password.
+Signup, verifikasi email, lupa/reset password, ganti email, lock akun, ganti password, link / unlink akun Google, dan hapus akun mengirim email. Tanpa SMTP API tetap start (kecuali `EMAIL_VERIFICATION_REQUIRED=true`), tapi tidak ada email yang dikirim — log debug hanya menyebut jenisnya, tanpa alamat dan tanpa kode — jadi user tidak pernah menerima kode verifikasi maupun reset password.
 
 | Variable | Default | Keterangan |
 |---|---|---|
@@ -250,7 +250,7 @@ API melayani 5 detik setelah SIGTERM sebelum berhenti ([Shutdown](#shutdown)). K
 
 ### Email tidak sampai
 
-Log startup `SMTP is not configured — emails are only logged at debug level` → `SMTP_HOST` atau `SMTP_FROM_EMAIL` kosong. Log `Email not sent` (dengan `kind`) → SMTP menolak atau tidak menjawab (setiap pengiriman menyerah setelah 30 detik); cek host, port, user, dan password — termasuk `SMTP server does not offer STARTTLS; refusing to send unencrypted` (server tanpa TLS di host yang bukan loopback, atau dengan kredensial). Log `Email queue is full; emails dropped` → SMTP macet: 8 email dikirim bersamaan dan paling banyak 256 menunggu, selebihnya dibuang. Kalau terkirim tapi tidak sampai, cek folder spam dan konfigurasi SPF/DKIM domain `SMTP_FROM_EMAIL` dan `SMTP_NOTIFICATIONS_FROM_EMAIL`.
+Log startup `SMTP is not configured — no email is sent` → `SMTP_HOST` atau `SMTP_FROM_EMAIL` kosong. Log `Email not sent` (dengan `kind`) → SMTP menolak atau tidak menjawab (setiap pengiriman menyerah setelah 30 detik); cek host, port, user, dan password — termasuk `SMTP server does not offer STARTTLS; refusing to send unencrypted` (server tanpa TLS di host yang bukan loopback, atau dengan kredensial). Log `Email queue is full; emails dropped` → SMTP macet: 8 email dikirim bersamaan dan paling banyak 256 menunggu, selebihnya dibuang. Kalau terkirim tapi tidak sampai, cek folder spam dan konfigurasi SPF/DKIM domain `SMTP_FROM_EMAIL` dan `SMTP_NOTIFICATIONS_FROM_EMAIL`.
 
 ### Google sign-in gagal
 

@@ -55,6 +55,7 @@ curl http://localhost:8080/core/v1/users -H "Authorization: Bearer <ACCESS_TOKEN
 
 ## Email lokal
 
-Tanpa SMTP setiap email hanya di-log di level debug, termasuk kodenya — cukup untuk
-development, diam di production. Konfigurasi SMTP lengkap ada di
-[.env.example](../../.env.example).
+Tanpa SMTP tidak ada email yang dikirim; log debug hanya menyebut jenisnya, tanpa
+alamat dan tanpa kode. Untuk alur yang butuh kode (verifikasi, reset password, ganti
+email), jalankan Mailpit dan arahkan `SMTP_HOST` ke sana — langkahnya di
+[README](../../README.md) dan [.env.example](../../.env.example).

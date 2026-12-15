@@ -40,3 +40,11 @@ kode Go non-test menambah entri di `## [Unreleased]` (dicek `make check-changelo
 - `CLAUDE.md` ditulis ulang (302 → 114 baris): perintah, konvensi, gotcha, larangan,
   standar review Kinerja, dan delegasi sub-agent. Isi arsitektur dan prosedur
   dipindah ke `docs/`, aturan per folder ke `.claude/rules/`.
+
+### Security
+
+- Tanpa SMTP, `NoOpEmailService` tidak lagi menulis alamat email dan kode OTP
+  (verifikasi, reset password, ganti email) ke log debug; yang dicatat hanya jenis
+  email (`kind`). Di staging level debug aktif, sehingga siapa pun yang bisa membaca log
+  pod bisa memakai kode reset untuk mengambil alih akun. Log startup menjadi
+  `SMTP is not configured — no email is sent`; alur kode di development memakai Mailpit.

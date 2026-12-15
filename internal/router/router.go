@@ -61,14 +61,14 @@ type Dependencies struct {
 }
 
 // NewMailer builds the email sender: SMTP when configured, otherwise one
-// that only logs (at debug level, with the codes, for development).
+// that sends nothing and logs only each email's kind, at debug level.
 // Email verification cannot be required without SMTP.
 func NewMailer(cfg *config.Config) (*mailer.Async, error) {
 	if !cfg.Email.Enabled() {
 		if cfg.Security.EmailVerificationRequired {
 			return nil, errors.New("EMAIL_VERIFICATION_REQUIRED=true needs SMTP (at least SMTP_HOST and SMTP_FROM_EMAIL)")
 		}
-		logger.Warn("SMTP is not configured — emails are only logged at debug level")
+		logger.Warn("SMTP is not configured — no email is sent")
 		return mailer.NewAsync(&email.NoOpEmailService{}), nil
 	}
 

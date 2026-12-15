@@ -1,6 +1,7 @@
 package email
 
 import (
+	"fmt"
 	"html"
 	"strings"
 	"testing"
@@ -34,54 +35,6 @@ var codeTemplateNames = []string{
 	"email_change_code.html",
 }
 
-func TestNoOpEmailService(t *testing.T) {
-	service := &NoOpEmailService{}
-
-	tests := []struct {
-		name string
-		fn   func() error
-	}{
-		{"SendVerificationCode", func() error {
-			return service.SendVerificationCode("test@example.com", "Test User", "482916", 15*time.Minute)
-		}},
-		{"SendPasswordResetCode", func() error {
-			return service.SendPasswordResetCode("test@example.com", "Test User", "731045", 15*time.Minute)
-		}},
-		{"SendWelcomeEmail", func() error {
-			return service.SendWelcomeEmail("test@example.com", "Test User")
-		}},
-		{"SendAccountLockedEmail", func() error {
-			return service.SendAccountLockedEmail("test@example.com", "Test User", 30*time.Minute)
-		}},
-		{"SendPasswordChangedEmail", func() error {
-			return service.SendPasswordChangedEmail("test@example.com", "Test User")
-		}},
-		{"SendEmailChangeCode", func() error {
-			return service.SendEmailChangeCode("test@example.com", "Test User", "905127", 15*time.Minute)
-		}},
-		{"SendEmailChangedEmail", func() error {
-			return service.SendEmailChangedEmail("test@example.com", "Test User", "new@example.com")
-		}},
-		{"SendAccountClosedEmail", func() error {
-			return service.SendAccountClosedEmail("test@example.com", "Test User")
-		}},
-		{"SendGoogleLinkedEmail", func() error {
-			return service.SendGoogleLinkedEmail("test@example.com", "Test User", "test.user@gmail.com")
-		}},
-		{"SendGoogleUnlinkedEmail", func() error {
-			return service.SendGoogleUnlinkedEmail("test@example.com", "Test User", "test.user@gmail.com")
-		}},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			if err := tt.fn(); err != nil {
-				t.Errorf("%s returned error: %v, want nil", tt.name, err)
-			}
-		})
-	}
-}
-
 // observeLogs sends the package logger's entries, debug included, to the
 // returned observer until the test ends
 func observeLogs(t *testing.T) *observer.ObservedLogs {
@@ -93,25 +46,80 @@ func observeLogs(t *testing.T) *observer.ObservedLogs {
 	return logs
 }
 
-// Without SMTP, the debug log is where a developer reads the code.
-func TestNoOpEmailService_LogsCode(t *testing.T) {
-	logs := observeLogs(t)
+// noOpCase is one NoOpEmailService method, the kind it must log, and the
+// values its log entry must not carry besides the address and the name
+type noOpCase struct {
+	kind    string
+	secrets []string
+	send    func(s *NoOpEmailService, to, name string) error
+}
+
+func noOpCases() []noOpCase {
+	return []noOpCase{
+		{"verification", []string{"482916"}, func(s *NoOpEmailService, to, name string) error {
+			return s.SendVerificationCode(to, name, "482916", 15*time.Minute)
+		}},
+		{"password_reset", []string{"731045"}, func(s *NoOpEmailService, to, name string) error {
+			return s.SendPasswordResetCode(to, name, "731045", 15*time.Minute)
+		}},
+		{"email_change", []string{"905127"}, func(s *NoOpEmailService, to, name string) error {
+			return s.SendEmailChangeCode(to, name, "905127", 15*time.Minute)
+		}},
+		{"welcome", nil, (*NoOpEmailService).SendWelcomeEmail},
+		{"account_locked", nil, func(s *NoOpEmailService, to, name string) error {
+			return s.SendAccountLockedEmail(to, name, 30*time.Minute)
+		}},
+		{"password_changed", nil, (*NoOpEmailService).SendPasswordChangedEmail},
+		{"email_changed", []string{"ada@new.example.com"}, func(s *NoOpEmailService, to, name string) error {
+			return s.SendEmailChangedEmail(to, name, "ada@new.example.com")
+		}},
+		{"account_closed", nil, (*NoOpEmailService).SendAccountClosedEmail},
+		{"google_linked", []string{"ada.lovelace@gmail.com"}, func(s *NoOpEmailService, to, name string) error {
+			return s.SendGoogleLinkedEmail(to, name, "ada.lovelace@gmail.com")
+		}},
+		{"google_unlinked", []string{"ada.lovelace@gmail.com"}, func(s *NoOpEmailService, to, name string) error {
+			return s.SendGoogleUnlinkedEmail(to, name, "ada.lovelace@gmail.com")
+		}},
+	}
+}
+
+// Without SMTP each email is dropped and only its kind reaches the log —
+// never the address, the name, or the code: staging logs are readable by
+// people who must not be able to take over an account with a logged code.
+func TestNoOpEmailService_LogsKindOnly(t *testing.T) {
+	const to, name = "ada@example.com", "Ada Lovelace"
 	service := &NoOpEmailService{}
 
-	_ = service.SendVerificationCode("ada@example.com", "Ada", "482916", 15*time.Minute)
-	_ = service.SendPasswordResetCode("ada@example.com", "Ada", "731045", 15*time.Minute)
-	_ = service.SendEmailChangeCode("ada@new.example.com", "Ada", "905127", 15*time.Minute)
-
-	entries := logs.All()
-	if len(entries) != 3 {
-		t.Fatalf("logged %d entries, want 3", len(entries))
+	for _, tc := range noOpCases() {
+		t.Run(tc.kind, func(t *testing.T) {
+			logs := observeLogs(t)
+			if err := tc.send(service, to, name); err != nil {
+				t.Fatalf("returned error: %v, want nil", err)
+			}
+			entries := logs.All()
+			if len(entries) != 1 {
+				t.Fatalf("logged %d entries, want 1", len(entries))
+			}
+			assertKindOnly(t, entries[0], tc.kind, append([]string{to, name}, tc.secrets...))
+		})
 	}
-	for i, want := range []string{"482916", "731045", "905127"} {
-		if entries[i].Level != zapcore.DebugLevel {
-			t.Errorf("entry %d level = %s, want debug", i, entries[i].Level)
-		}
-		if got := entries[i].ContextMap()["code"]; got != want {
-			t.Errorf("entry %d code = %v, want %q", i, got, want)
+}
+
+// assertKindOnly checks that entry is a debug entry whose only field is
+// kind, and that none of secrets appears in it
+func assertKindOnly(t *testing.T, entry observer.LoggedEntry, kind string, secrets []string) {
+	t.Helper()
+	if entry.Level != zapcore.DebugLevel {
+		t.Errorf("level = %s, want debug", entry.Level)
+	}
+	fields := entry.ContextMap()
+	if len(fields) != 1 || fields["kind"] != kind {
+		t.Errorf("fields = %v, want only kind=%q", fields, kind)
+	}
+	logged := entry.Message + fmt.Sprint(fields)
+	for _, secret := range secrets {
+		if strings.Contains(logged, secret) {
+			t.Errorf("log entry carries %q: %s", secret, logged)
 		}
 	}
 }
